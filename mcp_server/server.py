@@ -105,13 +105,19 @@ async def search_restaurants(
 @mcp.tool()
 async def get_menu(
     restaurant_id: str,
-    veg_only: bool = False
+    veg_only: bool = False,
+    max_price: float | None = None
 ) -> dict:
-    """Get the menu for a restaurant using its restaurant ID."""
+    """Get a restaurant menu, optionally filtered by maximum dish price."""
+    params = {"veg_only": veg_only}
+
+    if max_price is not None:
+        params["max_price"] = max_price
+
     return await api_request(
         "GET",
         f"/api/restaurants/{restaurant_id}/menu",
-        params={"veg_only": veg_only}
+        params=params
     )
 
 

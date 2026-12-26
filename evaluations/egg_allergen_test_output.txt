@@ -1,0 +1,3 @@
+MCP ERROR: True
+RESPONSE: Error executing tool add_to_cart: Commerce API error (400): Dish contains your restricted allergen: egg
+PASS: Egg allergen blocked correctly.

@@ -1,0 +1,17 @@
+
+--- CHAT HISTORY DEBUG ---
+--- END HISTORY ---
+
+AGENT TOOL CALL [1]: search_restaurants | {'cuisine': 'dessert', 'city': 'Bengaluru', 'veg_only': True, 'max_price': 150}
+AGENT TOOL CALL [2]: get_menu | {'veg_only': True, 'restaurant_id': 'R031', 'max_price': 150}
+
+--- INTENT 13 RETEST RESPONSE ---
+Here is a dessert option under Rs. 150 from Biryani Express 31:
+
+1. **Fruit Custard** (Dish ID: `D0753`) – **Rs. 124** (Rating: 3.2, Prep time: 12 mins)
+   * *Allergens: Dairy*
+
+Would you like to add this to your cart?
+
+--- TOOL TRACE ---
+[{'name': 'search_restaurants', 'status': 'success'}, {'name': 'get_menu', 'status': 'success'}]

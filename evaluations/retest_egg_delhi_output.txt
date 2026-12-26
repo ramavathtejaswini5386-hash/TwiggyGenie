@@ -1,0 +1,17 @@
+
+--- CHAT HISTORY DEBUG ---
+--- END HISTORY ---
+
+AGENT TOOL CALL [1]: search_restaurants | {'city': 'Delhi', 'max_price': 500, 'cuisine': 'Chinese'}
+AGENT TOOL CALL [2]: get_menu | {'restaurant_id': 'R003'}
+AGENT TOOL CALL [3]: search_restaurants | {'city': 'Delhi', 'veg_only': False, 'max_price': 500, 'cuisine': 'Chinese'}
+AGENT TOOL CALL [4]: get_menu | {'restaurant_id': 'R027'}
+AGENT TOOL CALL [5]: search_restaurants | {'cuisine': 'Asian', 'max_price': 500, 'city': 'Delhi'}
+
+--- INTENT 33 RESPONSE ---
+I checked our restaurant menus in Delhi for "egg fried rice", but none of the available Chinese or Asian restaurants currently offer egg fried rice. 
+
+Would you like to try something else, such as Chicken Fried Rice, Hakka Noodles, or another dish?
+
+--- TOOL TRACE ---
+[{'name': 'search_restaurants', 'status': 'success'}, {'name': 'get_menu', 'status': 'success'}, {'name': 'search_restaurants', 'status': 'success'}, {'name': 'get_menu', 'status': 'success'}, {'name': 'search_restaurants', 'status': 'success'}]
