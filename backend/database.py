@@ -50,6 +50,11 @@ def init_db():
         for column in inspector.get_columns("users")
     }
 
+    confirmation_columns = {
+        column["name"]
+        for column in inspector.get_columns("order_confirmations")
+    }
+
     with engine.begin() as connection:
         if "delivery_lat" not in user_columns:
             connection.execute(
@@ -59,4 +64,20 @@ def init_db():
         if "delivery_lng" not in user_columns:
             connection.execute(
                 text("ALTER TABLE users ADD COLUMN delivery_lng FLOAT")
+            )
+
+        if "cart_snapshot" not in confirmation_columns:
+            connection.execute(
+                text(
+                    "ALTER TABLE order_confirmations "
+                    "ADD COLUMN cart_snapshot TEXT"
+                )
+            )
+
+        if "presented_at" not in confirmation_columns:
+            connection.execute(
+                text(
+                    "ALTER TABLE order_confirmations "
+                    "ADD COLUMN presented_at INTEGER"
+                )
             )

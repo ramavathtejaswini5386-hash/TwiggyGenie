@@ -656,11 +656,23 @@ def preview_order(
     confirmation_id = "TWG-" + secrets.token_urlsafe(24)
     expires_at = int(time.time()) + 300
 
+    cart_snapshot = json.dumps(
+        sorted(
+            [
+                [item.dish_id, item.quantity, item.unit_price]
+                for item in cart.items
+            ],
+            key=lambda item: item[0]
+        ),
+        separators=(",", ":")
+    )
+
     confirmation = models.OrderConfirmation(
         confirmation_id=confirmation_id,
         user_id=user.id,
         cart_id=cart.id,
         total_amount=total,
+        cart_snapshot=cart_snapshot,
         delivery_address=user.delivery_address,
         expires_at=expires_at,
         used_at=None
@@ -755,11 +767,24 @@ def place_order(
             f"your budget of Rs. {user.budget:.2f}."
         )
 
-    # Prevent cart changes after preview
-    if round(confirmation.total_amount, 2) != total:
+    # Prevent cart or address changes after preview
+    current_snapshot = json.dumps(
+        sorted(
+            [[item.dish_id, item.quantity, item.unit_price]
+             for item in cart.items],
+            key=lambda item: item[0]
+        ),
+        separators=(",", ":")
+    )
+
+    if (
+        confirmation.cart_snapshot != current_snapshot
+        or confirmation.delivery_address != user.delivery_address
+        or round(confirmation.total_amount, 2) != total
+    ):
         raise HTTPException(
             400,
-            "Cart changed after preview. Please preview your order again."
+            "Cart or address changed after preview. Please preview your order again."
         )
 
     if total > 2000 and not request.confirm_over_2000:
@@ -927,7 +952,8 @@ def advance_order_status(
 async def chat_with_genie(
     request: ChatRequest,
     authorization: str = Header(default=None),
-    user=Depends(get_current_user)
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
@@ -944,14 +970,70 @@ async def chat_with_genie(
         )
 
     try:
+        message = request.message.strip().lower().rstrip(".!")
+
+        confirm_normal = message == "yes, confirm and place this order"
+        confirm_high = message == "yes, confirm and place this order above rs 2000"
+
+        if confirm_normal or confirm_high:
+            confirmation = (
+                db.query(models.OrderConfirmation)
+                .filter(
+                    models.OrderConfirmation.user_id == user.id,
+                    models.OrderConfirmation.presented_at.isnot(None),
+                    models.OrderConfirmation.used_at.is_(None),
+                    models.OrderConfirmation.expires_at > int(time.time())
+                )
+                .order_by(
+                    models.OrderConfirmation.presented_at.desc()
+                )
+                .first()
+            )
+
+            if confirmation is None:
+                return {
+                    "reply": "No valid order preview found. Please preview your order first.",
+                    "tool_calls": []
+                }
+
+            if confirmation.total_amount > 2000 and not confirm_high:
+                return {
+                    "reply": (
+                        "This order exceeds Rs. 2000. "
+                        "Reply: Yes, confirm and place this order above Rs 2000."
+                    ),
+                    "tool_calls": []
+                }
+
+            result = place_order(
+                request=PlaceOrderRequest(
+                    confirmation_id=confirmation.confirmation_id,
+                    confirm_over_2000=confirm_high
+                ),
+                user=user,
+                db=db
+            )
+
+            return {
+                "reply": (
+                    f"Order placed successfully. "
+                    f"Order ID: {result['order_id']}. "
+                    f"Total: Rs. {result['total_amount']:.2f}."
+                ),
+                "tool_calls": [
+                    {"name": "place_order", "status": "completed"}
+                ]
+            }
         from agent.core import run_agent
 
         tool_calls = []
+        preview_result = {}
 
         reply = await run_agent(
             user_message=request.message.strip(),
             token=token,
             tool_trace=tool_calls,
+            preview_result=preview_result,
             history=[
                 item.model_dump()
                 for item in request.history
@@ -964,10 +1046,30 @@ async def chat_with_genie(
             }
         )
 
+        if preview_result.get("confirmation_id"):
+            confirmation = (
+                db.query(models.OrderConfirmation)
+                .filter(
+                    models.OrderConfirmation.confirmation_id
+                    == preview_result["confirmation_id"],
+                    models.OrderConfirmation.user_id == user.id,
+                    models.OrderConfirmation.used_at.is_(None),
+                    models.OrderConfirmation.expires_at > int(time.time())
+                )
+                .first()
+            )
+
+            if confirmation is not None:
+                confirmation.presented_at = int(time.time())
+                db.commit()
+
         return {
             "reply": reply,
             "tool_calls": tool_calls
         }
+
+    except HTTPException:
+        raise
 
     except Exception as exc:
         print("GENIE CHAT ERROR:", repr(exc))

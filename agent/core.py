@@ -48,7 +48,8 @@ async def run_agent(
     token: str,
     tool_trace: list | None = None,
     history: list | None = None,
-    user_profile: dict | None = None
+    user_profile: dict | None = None,
+    preview_result: dict | None = None
 ) -> str:
 
     """Run one authenticated Gemini conversation turn with MCP tools."""
@@ -117,6 +118,8 @@ async def run_agent(
             tool.name for tool in available_tools.tools
         }
 
+        preview_called_this_turn = False
+
         # Allow multiple tool calls in one conversation turn.
         for iteration in range(8):
             function_calls = response.function_calls
@@ -129,6 +132,21 @@ async def run_agent(
             for call in function_calls:
                 tool_name = call.name
                 arguments = dict(call.args or {})
+
+                if tool_name == "preview_order":
+                    preview_called_this_turn = True
+                if tool_name == "place_order":
+                    if tool_trace is not None:
+                        tool_trace.append({
+                            "name": "place_order",
+                            "status": "blocked"
+                        })
+
+                    return (
+                        "Please review your order preview first. "
+                        "Reply: Yes, confirm and place this order."
+                    )
+
 
                 print(
                     f"AGENT TOOL CALL "
@@ -192,6 +210,56 @@ async def run_agent(
                         response=result
                     )
                 )
+
+                if tool_name == "preview_order":
+                    if result.get("is_error") or "error" in result:
+                        return "Unable to preview your order. Please check your cart and delivery address."
+
+                    try:
+                        preview = json.loads(
+                            result["content"][0]["text"]
+                        )
+                    except (KeyError, IndexError, TypeError, ValueError):
+                        return "Unable to read the order preview. Please try again."
+
+                    if not preview.get("confirmation_id"):
+                        return "Order preview is unavailable. Please try again."
+
+                    if preview_result is not None:
+                        preview_result["confirmation_id"] = preview["confirmation_id"]
+
+                    lines = ["Order preview:"]
+
+                    for item in preview.get("items", []):
+                        lines.append(
+                            f"- {item['quantity']} x {item['dish_name']}: "
+                            f"Rs. {item['subtotal']:.2f}"
+                        )
+
+                    lines.append(
+                        f"Total: Rs. {preview['total_amount']:.2f}"
+                    )
+                    lines.append(
+                        f"Delivery address: {preview['delivery_address']}"
+                    )
+
+                    if preview.get("requires_extra_confirmation"):
+                        lines.append(
+                            "To place this order, reply: "
+                            "Yes, confirm and place this order above Rs 2000."
+                        )
+                    else:
+                        lines.append(
+                            "To place this order, reply: "
+                            "Yes, confirm and place this order."
+                        )
+
+                    lines.append(
+                        "Please review your order. "
+                        "Your order has not been placed."
+                    )
+
+                    return "\n".join(lines)
 
                 if tool_name == "add_to_cart" and (
                     result.get("is_error") or "error" in result

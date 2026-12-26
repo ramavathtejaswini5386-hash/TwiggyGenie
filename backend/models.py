@@ -106,10 +106,12 @@ class OrderConfirmation(Base):
     cart_id = Column(Integer, ForeignKey("carts.id"), nullable=False)
     total_amount = Column(Float, nullable=False)
     delivery_address = Column(Text, nullable=False)
+    cart_snapshot = Column(Text, nullable=True)
 
     # Unix timestamps (UTC)
     expires_at = Column(Integer, nullable=False)
     used_at = Column(Integer, nullable=True)
+    presented_at = Column(Integer, nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
