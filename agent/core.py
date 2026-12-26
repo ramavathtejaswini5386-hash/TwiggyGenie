@@ -161,9 +161,20 @@ async def run_agent(
                         }
 
                     except Exception as exc:
+                        print(
+                            f"MCP TOOL ERROR [{tool_name}]: "
+                            f"{type(exc).__name__}: {exc}",
+                            flush=True
+                        )
                         result = {
                             "error": str(exc)
                         }
+                if result.get("is_error") or "error" in result:
+                    print(
+                        f"MCP TOOL FAILED [{tool_name}]: "
+                        f"{result}",
+                        flush=True
+                    )
 
                 if tool_name == "add_to_cart":
                     print("CART TOOL RESULT:", result)
