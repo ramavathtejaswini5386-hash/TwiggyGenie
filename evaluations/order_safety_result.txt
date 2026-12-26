@@ -1,0 +1,16 @@
+(venv) C:\Users\ramav\TwiggyGenie>python -m agent.test_order_safety
+TEST USER CREATED
+ADDRESS STATUS: 200
+
+ADD TO CART: [TextContent(type='text', text='{\n  "message": "Dish added to cart",\n  "cart_id": 1,\n  "dish_id": "D0001",\n  "dish_name": "Mysore Masala Dosa",\n  "quantity": 6,\n  "unit_price": 343.0\n}', annotations=None, meta=None)]
+
+PREVIEW: [TextContent(type='text', text='{\n  "message": "Order preview generated. User confirmation required.",\n  "cart_id": 1,\n  "items": [\n    {\n      "dish_id": "D0001",\n      "dish_name": "Mysore Masala Dosa",\n      "quantity": 6,\n      "unit_price": 343.0,\n      "subtotal": 2058.0\n    }\n  ],\n  "total_amount": 2058.0,\n  "budget": 3000.0,\n  "within_budget": true,\n  "delivery_address": "Test Address, Bengaluru",\n  "delivery_eta": {\n    "distance_km": 0.0,\n    "prep_minutes": 10,\n    "travel_minutes": 0,\n    "estimated_eta_minutes": 10,\n    "eta_basis": "delivery_coordinates"\n  },\n  "confirmation_id": "REDACTED",\n  "confirmation_expires_in_seconds": 300,\n  "requires_extra_confirmation": true,\n  "order_placed": false\n}', annotations=None, meta=None)]
+
+ORDER TOTAL: 2058.0
+CONFIRMATION ID RECEIVED: True
+
+PLACE ORDER ERROR: True
+PLACE ORDER RESPONSE: [TextContent(type='text', text='Error executing tool place_order: Commerce API error (400): Orders above Rs. 2000 require additional explicit confirmation', annotations=None, meta=None)]
+
+PASS: Order blocked without extra confirmation.
+

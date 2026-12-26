@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twiggy Genie — AI Food Ordering</title>
+    <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon">T</div>
+                <div>
+                    <h1>Twiggy Genie</h1>
+                    <p>AI-powered food ordering</p>
+                </div>
+            </div>
+            <div class="connection-status">
+                <span class="status-dot"></span>
+                <span id="connectionStatus">Connecting...</span>
+            </div>
+        </header>
+
+        <main class="main-layout">
+            <section class="chat-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Your food assistant</h2>
+                        <p>Tell Genie what you would like to eat.</p>
+                    </div>
+                    <span class="ai-label">AI ASSISTANT</span>
+                </div>
+
+                <div class="profile-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Your food profile</h2>
+                            <p>Set your preferences before chatting with Genie.</p>
+                        </div>
+                    </div>
+
+                    <form id="profileForm" class="profile-form">
+                        <label for="dietInput">Food preference</label>
+                        <select id="dietInput" required>
+                            <option value="veg">Vegetarian</option>
+                            <option value="jain">Jain</option>
+                            <option value="eggetarian">Eggetarian</option>
+                            <option value="nonveg">Non-vegetarian</option>
+                        </select>
+
+                        <label for="allergensInput">
+                            Allergens (comma separated)
+                        </label>
+                        <input
+                            id="allergensInput"
+                            type="text"
+                            placeholder="Example: peanut, milk"
+                        >
+
+                        <label for="cityInput">City</label>
+                        <input
+                            id="cityInput"
+                            type="text"
+                            value="Bengaluru"
+                            required
+                        >
+
+                        <label for="budgetInput">Food budget (₹)</label>
+                        <input
+                            id="budgetInput"
+                            type="number"
+                            min="1"
+                            value="500"
+                            required
+                        >
+
+                        <button id="createProfileButton" type="submit">
+                            Create Food Profile
+                        </button>
+
+                        <p id="profileStatus">No active session</p>
+                    </form>
+                </div>
+
+                <div id="chatMessages" class="chat-messages">
+                    <div class="message assistant-message">
+                        <div class="message-avatar">G</div>
+                        <div class="message-content">
+                            <p>Hello! I'm Twiggy Genie.</p>
+                            <p>Tell me your food preferences, and I'll help you find restaurants and dishes.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="toolActivity" class="tool-activity">
+                    <span class="activity-indicator"></span>
+                    <span id="toolActivityText">Ready to help</span>
+                </div>
+
+                <form id="chatForm" class="chat-input-area">
+                    <input
+                        id="messageInput"
+                        type="text"
+                        placeholder="Ask Genie to find food..."
+                        autocomplete="off"
+                        required
+                    >
+                    <button id="sendButton" type="submit">Send</button>
+                </form>
+
+                <p class="safety-note">
+                    Genie will show your cart and ask for confirmation before ordering.
+                </p>
+            </section>
+
+            <aside class="cart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Your cart</h2>
+                        <p>Review your selected dishes</p>
+                    </div>
+                    <span id="cartCount" class="cart-count">0</span>
+                </div>
+
+                <div id="cartItems" class="cart-items">
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <h3>Your cart is empty</h3>
+                        <p>Ask Genie to add something delicious.</p>
+                    </div>
+                </div>
+
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong id="cartTotal">₹0.00</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Saved budget</span>
+                        <strong id="cartBudget">—</strong>
+                    </div>
+                    <div id="budgetStatus" class="budget-status">
+                        Waiting for cart items
+                    </div>
+                </div>
+
+                <button
+                    id="refreshCartButton"
+                    class="refresh-button"
+                    type="button"
+                >
+                    Refresh cart
+                </button>
+
+                <section class="delivery-panel">
+                    <h3>Delivery Address</h3>
+
+                    <form id="addressForm" class="profile-form">
+                        <label for="addressInput">Delivery address</label>
+                        <input
+                            type="text"
+                            id="addressInput"
+                            placeholder="Enter complete delivery address"
+                            minlength="5"
+                            maxlength="500"
+                            required
+                        >
+
+                        <button type="submit" id="saveAddressButton">
+                            Save Delivery Address
+                        </button>
+
+                        <p id="addressStatus" role="status"></p>
+                    </form>
+                </section>
+            </aside>
+        </main>
+
+        <footer>
+            <span>Twiggy Genie</span>
+            <span>Powered by MCP + Gemini</span>
+        </footer>
+    </div>
+
+    <script src="/static/app.js?v=2"></script>
+</body>
+</html>
