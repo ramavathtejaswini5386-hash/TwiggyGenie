@@ -2,6 +2,8 @@
 
 An AI-powered food ordering assistant built for India AI Open Round 2.
 
+**Live Demo:** https://twiggygenie-zyym.onrender.com
+
 ## Features
 
 - Restaurant search and menu browsing
