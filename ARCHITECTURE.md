@@ -22,3 +22,22 @@ User → Frontend → Gemini Agent → MCP Tools → Backend → SQLite
 
 ## Deployment
 The application is deployed on Render.
+
+## Data Model
+SQLite stores the following entities:
+- Users: User profiles and preferences.
+- Carts: User shopping carts.
+- Cart Items: Selected dishes and quantities.
+- Orders: Placed orders and their status.
+- Order Items: Individual dishes included in an order.
+- Order Confirmations: Preview and confirmation records used to validate order placement.
+
+## Budget Validation
+- The backend checks the user's budget before allowing cart additions.
+- Orders exceeding the configured budget are blocked.
+
+## Design Trade-offs
+- SQLite keeps the application lightweight and simple to deploy.
+- MCP provides a structured interface between the AI agent and backend tools.
+- Backend validation ensures dietary restrictions and order safety do not depend solely on the AI model.
+- Gemini enables natural-language interactions but depends on external API availability.
