@@ -88,3 +88,19 @@ Open http://127.0.0.1:8000 in your browser.
 - `evaluations/validation_report.jsonl` - Original validation report
 - `evaluations/retest_egg.py` and `evaluations/retest_egg_mumbai.py` - Separate egg-allergen retest scripts
 - `evaluations/order_safety_result.txt` - Order safety test output with the confirmation ID redacted
+
+## Feature Status
+
+- Restaurant search and menu browsing: Implemented
+- Dietary preferences and allergen validation: Implemented
+- Budget validation: Implemented
+- Cart management: Implemented
+- Order preview and explicit confirmation: Implemented
+- Order tracking and cancellation: Implemented
+
+## AI Usage Log
+
+- Gemini API powers the application's conversational AI agent.
+- ChatGPT was used for development assistance, debugging and documentation.
+- Backend validation enforces dietary restrictions, budgets and order confirmation independently of the AI agent.
+- Evaluation results and separate retests are preserved in the `evaluations/` directory.
